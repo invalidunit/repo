@@ -1,0 +1,9 @@
+interest-noawait /Applications
+interest-noawait /System
+interest-noawait /Library
+interest-noawait /etc
+interest-noawait /usr
+interest-noawait /bin
+interest-noawait /sbin
+interest-noawait /private
+interest-noawait /var

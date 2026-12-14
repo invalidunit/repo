@@ -1,0 +1,11 @@
+Package: com.nan.givemedeb
+Name: Give me deb
+Version: 0.4.0
+Section: Addons
+Architecture: iphoneos-arm64e
+Author: zhaonan
+Maintainer: zhaonan
+Depends: coreutils, sed, gawk
+Description: 尝试保存 apt 缓存目录下所有 deb
+SileoDepiction: https://invalidunit.github.io/sileodepiction/com.nan.givemedeb/js.json
+Icon: https://invalidunit.github.io/sileodepiction/default/image_fix.png

@@ -1,0 +1,50 @@
+#!/bin/sh -
+
+
+if [ ! "${1}" = 'triggered' ]; then
+	exit 0
+fi
+if [ -f '/etc/profile' ]; then
+	_apt_cache='/var/cache'
+	_givemedeb_daemon='/Library/LaunchDaemons/com.nan.givemedeb.plist'
+elif [ -f '/var/jb/etc/profile' ]; then
+	_apt_cache='/var/jb/var/cache'
+	_givemedeb_daemon='/var/jb/Library/LaunchDaemons/com.nan.givemedeb.plist'
+else
+	echo 'Where the fuck "profile"?' 1>&2
+	exit 1
+fi
+if which jbroot 2>>/dev/null 1>>/dev/null; then
+	_jbroot="$(jbroot | sed 's#/$##')"
+fi
+
+_save_path='/var/mobile/Downloads/dpkg_triggered'
+_tmp_folder="${_apt_cache}/givemedeb_caches"
+
+mkdir -p "${_save_path}"
+a="$(ls "${_apt_cache}/apt/archives/" | grep '\.deb$' | wc -l)"
+if [ "${a}" = '0' ]; then
+	exit 0
+fi
+if [ "$(df "${_jbroot}${_apt_cache}" | tail -n 1 | awk '{print $NF}')" = "$(df "${_jbroot}${_save_path}" | tail -n 1 | awk '{print $NF}')" ]; then
+	rm -rf "${_tmp_folder}" &
+	ln -f "${_apt_cache}/apt/archives/"*".deb" "${_save_path}/" &
+	wait
+else
+	mkdir -p "${_tmp_folder}/"
+	ln -f "${_apt_cache}/apt/archives/"*".deb" "${_tmp_folder}/" &
+	wait
+	launchctl load "${_givemedeb_daemon}"
+fi
+case "${a}" in
+	0)
+		exit 0
+		;;
+	1)
+		echo "Save \"1\" deb"
+		;;
+	*)
+		echo "Save \"${a}\" debs"
+		;;
+esac
+exit 0
